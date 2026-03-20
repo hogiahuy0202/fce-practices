@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCE Word Formation Practice - B1/B2 Level</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #4A90E2;
+            --primary-pink: #FF6B9D;
+            --bg-light: #F8F9FE;
+            --text-dark: #2D3436;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-pink));
+        }
+
+        .login-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        /* Header & Timer */
+        header {
+            width: 100%;
+            padding: 1rem 0;
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        #timer {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-pink);
+            background: #FFE9F0;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        /* Quiz Container */
+        #quiz-container {
+            max-width: 800px;
+            width: 95%;
+            margin: 2rem 0;
+            display: none;
+        }
+
+        .question-card {
+            background: var(--white);
+            margin-bottom: 1rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary-blue);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: 0.3s;
+        }
+
+        .question-card:nth-child(even) {
+            border-left-color: var(--primary-pink);
+        }
+
+        .word-prompt {
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        input[type="text"] {
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 1rem;
+            outline: none;
+            width: 150px;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 8px rgba(74, 144, 226, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-pink { background: var(--primary-pink); }
+
+        /* Result Section */
+        #result-area {
+            display: none;
+            text-align: center;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .correct { color: #27ae60; font-weight: bold; }
+        .wrong { color: #e74c3c; text-decoration: line-through; }
+        .answer-key { color: #2980b9; font-style: italic; margin-left: 10px; }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 10px; }
+            input[type="text"] { width: 100%; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2 style="color: var(--primary-blue)">FCE WORD FORMATION</h2>
+            <p>Nhập họ tên để bắt đầu bài thi (30 phút)</p>
+            <input type="text" id="student-name" placeholder="Họ và tên..." style="width: 80%; margin-bottom: 20px;"><br>
+            <button class="btn" onclick="startQuiz()">Bắt đầu thi</button>
+        </div>
+    </div>
+
+    <header id="quiz-header" style="display: none;">
+        <div id="display-name" style="font-weight: 600;">Học sinh: </div>
+        <div id="timer">30:00</div>
+        <button class="btn btn-pink" onclick="submitQuiz()">Nộp bài</button>
+    </header>
+
+    <div id="quiz-container">
+        <form id="quiz-form"></form>
+    </div>
+
+    <div id="result-area">
+        <h2>Kết quả của bạn</h2>
+        <div id="score-display" style="font-size: 1.5rem; margin: 1rem 0;"></div>
+        <div id="details"></div>
+        <button class="btn" onclick="location.reload()" style="margin-top: 20px;">Làm lại</button>
+    </div>
+
+    <script>
+        const questions = [
+            { id: 1, text: "The local council is planning to ________ the old city center next year.", word: "MODERN", ans: "modernize" },
+            { id: 2, text: "It is ________ to park your car here without a valid permit.", word: "LEGAL", ans: "illegal" },
+            { id: 3, text: "The sudden ________ of the actor surprised everyone at the film premiere.", word: "APPEAR", ans: "appearance" },
+            { id: 4, text: "The new shopping mall will create many ________ opportunities for local people.", word: "EMPLOY", ans: "employment" },
+            { id: 5, text: "She was extremely ________ with the service at the expensive restaurant.", word: "SATISFY", ans: "dissatisfied" },
+            { id: 6, text: "Environmentalists are worried about the ________ of many rare animal species.", word: "SURVIVE", ans: "survival" },
+            { id: 7, text: "Winning the national competition was an ________ achievement for the young athlete.", word: "INCREDIBLE", ans: "incredible" },
+            { id: 8, text: "You need to be very ________ when handling these fragile glass objects.", word: "CARE", ans: "careful" },
+            { id: 9, text: "The museum has a large ________ of paintings from the nineteenth century.", word: "COLLECT", ans: "collection" },
+            { id: 10, text: "The weather forecast says it will be ________ cloudy throughout the day.", word: "PART", ans: "partly" },
+            { id: 11, text: "The students showed great ________ when they were asked to work together.", word: "ENTHUSIAST", ans: "enthusiasm" },
+            { id: 12, text: "Regular exercise is ________ if you want to stay healthy and fit.", word: "BENEFIT", ans: "beneficial" },
+            { id: 13, text: "The ________ of the internet has changed the way we communicate daily.", word: "DEVELOP", ans: "development" },
+            { id: 14, text: "It was a very ________ trip, as we saw many interesting sights.", word: "ENJOY", ans: "enjoyable" },
+            { id: 15, text: "The manager asked for some ________ on how to improve the office.", word: "SUGGEST", ans: "suggestions" },
+            { id: 16, text: "Many people find it difficult to ________ between work and home life.", word: "DISTINCT", ans: "distinguish" },
+            { id: 17, text: "The scientist gave a very ________ explanation of the complex chemical reaction.", word: "LOGIC", ans: "logical" },
+            { id: 18, text: "There has been a ________ increase in the number of tourists this year.", word: "NOTICE", ans: "noticeable" },
+            { id: 19, text: "She is a very ________ person and loves meeting people from different cultures.", word: "SOCIETY", ans: "sociable" },
+            { id: 20, text: "You must check the ________ of the information before you use it.", word: "ACCURATE", ans: "accuracy" }
+        ];
+
+        let timeLeft = 30 * 60;
+        let timerId;
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value;
+            if (!name) { alert("Vui lòng nhập tên!"); return; }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-header').style.display = 'flex';
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('display-name').innerText = "Học sinh: " + name;
+
+            const form = document.getElementById('quiz-form');
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-card';
+                div.innerHTML = `
+                    <p>${index + 1}. ${q.text.replace('________', `<input type="text" id="q${q.id}" autocomplete="off">`)} 
+                    <strong>(${q.word})</strong></p>
+                `;
+                form.appendChild(div);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            timerId = setInterval(() => {
+                timeLeft--;
+                let mins = Math.floor(timeLeft / 60);
+                let secs = timeLeft % 60;
+                document.getElementById('timer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function submitQuiz() {
+            clearInterval(timerId);
+            let score = 0;
+            let resultsHtml = '';
+            const studentName = document.getElementById('student-name').value;
+
+            questions.forEach(q => {
+                const userAns = document.getElementById(`q${q.id}`).value.trim().toLowerCase();
+                const isCorrect = userAns === q.ans.toLowerCase();
+                if (isCorrect) score++;
+
+                resultsHtml += `<p>${q.id}. ${isCorrect ? '<span class="correct">✓</span>' : '<span class="wrong">✗</span>'} 
+                                Đáp án của bạn: <b>${userAns || "Trống"}</b> 
+                                ${!isCorrect ? `<span class="answer-key">→ ${q.ans}</span>` : ''}</p>`;
+            });
+
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('quiz-header').style.display = 'none';
+            document.getElementById('result-area').style.display = 'block';
+            document.getElementById('score-display').innerText = `${studentName} - Điểm: ${score}/${questions.length}`;
+            document.getElementById('details').innerHTML = resultsHtml;
+            
+            // In kết quả ra console để giáo viên có thể copy nếu cần
+            console.log(`Học sinh: ${studentName} - Kết quả: ${score}/${questions.length}`);
+        }
+    </script>
+</body>
+</html>
